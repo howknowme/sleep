@@ -5,9 +5,14 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      commit_screenshots:
+        description: "Commit refreshed screenshots to docs/screenshots"
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -49,6 +54,15 @@ jobs:
 
       - name: Capture demo-mode screenshots
         run: ./scripts/take-screenshots.sh build/DerivedData docs/screenshots
+
+      - name: Commit screenshots
+        if: github.event_name == 'workflow_dispatch' && inputs.commit_screenshots && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/*.png
+          git diff --cached --quiet || git commit -m "docs: refresh demo-mode screenshots"
+          git push
 
       - uses: actions/upload-artifact@v4
         if: always()
