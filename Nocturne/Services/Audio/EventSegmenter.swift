@@ -35,9 +35,15 @@ struct SegmentedEvent: Sendable, Equatable, Identifiable {
     var duration: TimeInterval { end - start }
 
     var category: SoundCategory {
-        scores.max { lhs, rhs in
-            lhs.value == rhs.value ? lhs.key.sortIndex > rhs.key.sortIndex : lhs.value < rhs.value
-        }?.key ?? .loudNoise
+        var best: SoundCategory?
+        var bestScore = -Double.infinity
+        // Ties go to the category listed first in SoundCategory.
+        for category in SoundCategory.allCases {
+            guard let score = scores[category], score > bestScore else { continue }
+            best = category
+            bestScore = score
+        }
+        return best ?? .loudNoise
     }
 
     var confidence: Double { peaks[category] ?? 0 }

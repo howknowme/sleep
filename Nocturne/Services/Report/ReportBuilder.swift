@@ -66,23 +66,19 @@ enum ReportBuilder {
             entry.duration += event.duration
             byCategory[event.category] = entry
         }
-        let categories = byCategory
-            .map { CategorySummary(category: $0.key, count: $0.value.count, totalDuration: $0.value.duration) }
-            .sorted { lhs, rhs in
-                lhs.totalDuration == rhs.totalDuration ? lhs.category.sortIndex < rhs.category.sortIndex : lhs.totalDuration > rhs.totalDuration
-            }
+        var categories: [CategorySummary] = []
+        for (category, entry) in byCategory {
+            categories.append(CategorySummary(category: category, count: entry.count, totalDuration: entry.duration))
+        }
+        categories.sort(by: Self.categoryOrder)
 
         let hours = hourBuckets(start: start, end: end, events: events, calendar: calendar)
         let quietest: HourBucket?
         let loudest: HourBucket?
         if hours.count >= 2 {
-            loudest = hours.max { lhs, rhs in
-                lhs.activeSeconds == rhs.activeSeconds ? (lhs.peakDB ?? -200) < (rhs.peakDB ?? -200) : lhs.activeSeconds < rhs.activeSeconds
-            }
+            loudest = hours.max(by: Self.isQuieter)
             // Ties resolve to the earliest hour.
-            quietest = hours.min { lhs, rhs in
-                lhs.activeSeconds == rhs.activeSeconds ? lhs.start < rhs.start : lhs.activeSeconds < rhs.activeSeconds
-            }
+            quietest = hours.min(by: Self.isLessActiveOrEarlier)
         } else {
             loudest = hours.first.flatMap { $0.eventCount > 0 ? $0 : nil }
             quietest = nil
@@ -100,6 +96,23 @@ enum ReportBuilder {
             loudestHour: loudest?.eventCount == 0 ? nil : loudest,
             peakEventIDs: Set(peaks)
         )
+    }
+
+    private static func categoryOrder(_ lhs: CategorySummary, _ rhs: CategorySummary) -> Bool {
+        if lhs.totalDuration != rhs.totalDuration { return lhs.totalDuration > rhs.totalDuration }
+        return lhs.category.sortIndex < rhs.category.sortIndex
+    }
+
+    private static func isQuieter(_ lhs: HourBucket, _ rhs: HourBucket) -> Bool {
+        if lhs.activeSeconds != rhs.activeSeconds { return lhs.activeSeconds < rhs.activeSeconds }
+        let left: Double = lhs.peakDB ?? -200
+        let right: Double = rhs.peakDB ?? -200
+        return left < right
+    }
+
+    private static func isLessActiveOrEarlier(_ lhs: HourBucket, _ rhs: HourBucket) -> Bool {
+        if lhs.activeSeconds != rhs.activeSeconds { return lhs.activeSeconds < rhs.activeSeconds }
+        return lhs.start < rhs.start
     }
 
     /// Clock-hour buckets covering the night. Event time is split across hours it overlaps.
