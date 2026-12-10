@@ -36,7 +36,7 @@ xcrun simctl install "$UDID" "$APP"
 for SCREEN in onboarding tonight recording report history settings; do
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE_ID" -NocturneDemo YES -NocturneEphemeral YES -NocturneScreen "$SCREEN" >/dev/null
-  sleep 6
+  sleep 8
   xcrun simctl io "$UDID" screenshot "$OUT/$SCREEN.png"
   echo "Saved $OUT/$SCREEN.png"
 done

@@ -128,7 +128,10 @@ enum DemoMode {
         descriptor.fetchLimit = 1
         if let existing = try? context.fetch(descriptor).first { return existing }
         let result = DemoDataGenerator.populate(context)
-        await DemoDataGenerator.writeClips(result.jobs)
+        // Synthesise the audio in the background so the screens appear immediately.
+        let jobs = result.jobs
+        Task.detached(priority: .utility) { await DemoDataGenerator.writeClips(jobs) }
+        await Task.yield()
         return result.night
     }
 
