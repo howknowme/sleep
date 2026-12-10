@@ -1,0 +1,91 @@
+# XcodeGen spec. Generate the Xcode project with:
+#   brew install xcodegen && xcodegen generate
+#
+# To rename the app, change APP_DISPLAY_NAME (home-screen name) and, if you like,
+# PRODUCT_BUNDLE_IDENTIFIER below. Source code reads the name from the bundle.
+name: Nocturne
+
+options:
+  bundleIdPrefix: app.nocturne
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ENABLE_MODULE_VERIFIER: NO
+    LOCALIZATION_PREFERS_STRING_CATALOGS: NO
+    SWIFT_EMIT_LOC_STRINGS: NO
+    CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED: NO
+    DEAD_CODE_STRIPPING: YES
+
+targets:
+  Nocturne:
+    type: application
+    platform: iOS
+    sources:
+      - path: Nocturne
+        excludes:
+          - "Supporting/Info.plist"
+          - "Supporting/PrivacyInfo.xcprivacy"
+      - path: Nocturne/Supporting/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        APP_DISPLAY_NAME: Nocturne
+        PRODUCT_NAME: Nocturne
+        PRODUCT_BUNDLE_IDENTIFIER: app.nocturne.Nocturne
+        INFOPLIST_FILE: Nocturne/Supporting/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+        DEVELOPMENT_ASSET_PATHS: "\"Nocturne/Preview Content\""
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        SDKROOT: iphoneos
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+
+  NocturneTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: NocturneTests
+    dependencies:
+      - target: Nocturne
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.nocturne.NocturneTests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Nocturne.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Nocturne"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  Nocturne:
+    build:
+      targets:
+        Nocturne: all
+        NocturneTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - NocturneTests
+    profile:
+      config: Release
+    archive:
+      config: Release
