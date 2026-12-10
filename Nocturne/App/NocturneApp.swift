@@ -29,6 +29,9 @@ struct NocturneApp: App {
 
     static func makeContainer(inMemory: Bool) -> ModelContainer {
         let schema = Schema([Night.self, SoundEvent.self])
+        // SwiftData expects Application Support to exist on first launch.
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
         do {
             return try ModelContainer(for: schema, configurations: [configuration])
