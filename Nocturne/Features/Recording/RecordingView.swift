@@ -83,11 +83,11 @@ struct RecordingView: View {
 
     private var statusText: String {
         switch session.phase {
-        case .waiting(let until): "Starting at \(Format.time(until))"
-        case .calibrating(let progress): "Learning the room · \(Int(progress * 100))%"
-        case .listening: "Listening"
-        case .interrupted: "Paused — will resume"
-        case .idle: "Stopping"
+        case .waiting(let until): L("Starting at \(Format.time(until))")
+        case .calibrating(let progress): L("Learning the room · \(Int(progress * 100))%")
+        case .listening: L("Listening")
+        case .interrupted: L("Paused — will resume")
+        case .idle: L("Stopping")
         }
     }
 
@@ -106,7 +106,7 @@ struct RecordingView: View {
             VStack(spacing: 4) {
                 Image(systemName: "stop.fill")
                     .font(.system(size: 16))
-                Text(isHolding ? "Keep holding" : "Hold to stop")
+                Text(isHolding ? L("Keep holding") : L("Hold to stop"))
                     .font(.caption2)
             }
             .foregroundStyle(Palette.silver.opacity(0.4))

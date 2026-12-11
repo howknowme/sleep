@@ -22,19 +22,19 @@ struct TonightView: View {
                 header
 
                 if NightSessionController.microphoneDenied {
-                    NoticeBanner(systemImage: "mic.slash", title: "Microphone access is off",
-                                 message: "Nocturne can't listen without it. Everything it hears stays on this iPhone.",
+                    NoticeBanner(systemImage: "mic.slash", title: L("Microphone access is off"),
+                                 message: L("Nocturne can't listen without it. Everything it hears stays on this iPhone."),
                                  tint: Palette.wine.mix(with: .white, by: 0.3),
-                                 actionTitle: "Open Settings") { openSystemSettings() }
+                                 actionTitle: L("Open Settings")) { openSystemSettings() }
                 }
                 if let error = session.error {
                     NoticeBanner(systemImage: "exclamationmark.circle", title: error.title,
                                  message: error.errorDescription ?? "", tint: Palette.wine.mix(with: .white, by: 0.3),
-                                 actionTitle: "Dismiss") { session.error = nil }
+                                 actionTitle: L("Dismiss")) { session.error = nil }
                 }
                 if device.shouldSuggestPlugging {
-                    NoticeBanner(systemImage: "battery.25percent", title: "Plug in your phone",
-                                 message: "The battery is at \(Int(device.batteryLevel * 100))%. A full night of listening is easier on a charger.")
+                    NoticeBanner(systemImage: "battery.25percent", title: L("Plug in your phone"),
+                                 message: L("The battery is at \(Int(device.batteryLevel * 100))%. A full night of listening is easier on a charger."))
                 }
 
                 startControl
@@ -74,7 +74,7 @@ struct TonightView: View {
                 .font(.caption.weight(.semibold))
                 .tracking(1.6)
                 .foregroundStyle(Palette.gold.opacity(0.85))
-            Text(theme.isWinter ? "A quiet winter night" : "Tonight")
+            Text(theme.isWinter ? L("A quiet winter night") : L("Tonight"))
                 .font(.editorial(.largeTitle))
                 .foregroundStyle(Palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
@@ -132,19 +132,19 @@ struct TonightView: View {
 
     private var statusText: String {
         switch session.phase {
-        case .waiting(let until): "Starting at \(Format.time(until))"
-        case .calibrating: "Listening to the room…"
-        case .listening: "Listening"
-        case .interrupted: "Paused"
-        case .idle: "Preparing…"
+        case .waiting(let until): L("Starting at \(Format.time(until))")
+        case .calibrating: L("Listening to the room…")
+        case .listening: L("Listening")
+        case .interrupted: L("Paused")
+        case .idle: L("Preparing…")
         }
     }
 
     private var subtitleForStart: String {
         var parts: [String] = []
-        if settings.startDelayMinutes > 0 { parts.append("in \(settings.startDelayMinutes) min") }
-        if settings.stopAtWakeTime { parts.append("until \(Format.time(settings.nextWakeDate()))") }
-        return parts.isEmpty ? "Hold the phone near your bed" : parts.joined(separator: " · ")
+        if settings.startDelayMinutes > 0 { parts.append(L("in \(settings.startDelayMinutes) min")) }
+        if settings.stopAtWakeTime { parts.append(L("until \(Format.time(settings.nextWakeDate()))")) }
+        return parts.isEmpty ? L("Hold the phone near your bed") : parts.joined(separator: " · ")
     }
 
     private func startNight() {
@@ -173,7 +173,7 @@ struct TonightView: View {
                     Spacer()
                     Picker("Smart start", selection: $settings.startDelayMinutes) {
                         ForEach(Self.delayOptions, id: \.self) { minutes in
-                            Text(minutes == 0 ? "Off" : "\(minutes) min").tag(minutes)
+                            Text(minutes == 0 ? L("Off") : L("\(minutes) min")).tag(minutes)
                         }
                     }
                     .pickerStyle(.menu)
@@ -206,8 +206,8 @@ struct TonightView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("About \(Format.bytes(estimate.typical))–\(Format.bytes(estimate.busy)) tonight")
                     .foregroundStyle(Palette.primaryText)
-                Text(device.hasEnoughSpace ? "\(Format.bytes(device.availableBytes)) free" :
-                        "Less than 500 MB free — recording will stop early")
+                Text(device.hasEnoughSpace ? L("\(Format.bytes(device.availableBytes)) free") :
+                        L("Less than 500 MB free — recording will stop early"))
                     .font(.caption)
                     .foregroundStyle(device.hasEnoughSpace ? Palette.secondaryText : Palette.wine.mix(with: .white, by: 0.35))
             }
@@ -227,7 +227,7 @@ struct TonightView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(category.title)
-                    .accessibilityValue(settings.isEnabled(category) ? "On" : "Off")
+                    .accessibilityValue(settings.isEnabled(category) ? L("On") : L("Off"))
                     .accessibilityHint("Double-tap to toggle")
                 }
             }

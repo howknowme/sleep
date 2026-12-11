@@ -38,7 +38,7 @@ extension View {
 
 /// A padded glass card with an optional serif title.
 struct GlassCard<Content: View>: View {
-    var title: String?
+    var title: LocalizedStringKey?
     var systemImage: String?
     @ViewBuilder var content: Content
 

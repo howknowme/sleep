@@ -74,7 +74,7 @@ struct HistoryView: View {
                         isLoadingDemo = false
                     }
                 } label: {
-                    Label(isLoadingDemo ? "Preparing…" : "Explore a demo night", systemImage: "sparkles")
+                    Label(isLoadingDemo ? L("Preparing…") : L("Explore a demo night"), systemImage: "sparkles")
                 }
                 .buttonStyle(.glass)
                 .disabled(isLoadingDemo)
@@ -84,7 +84,7 @@ struct HistoryView: View {
 
     private func weekTitle(_ start: Date) -> String {
         let calendar = Calendar.current
-        if calendar.isDate(start, equalTo: .now, toGranularity: .weekOfYear) { return "THIS WEEK" }
+        if calendar.isDate(start, equalTo: .now, toGranularity: .weekOfYear) { return L("This week").uppercased() }
         let end = calendar.date(byAdding: .day, value: 6, to: start) ?? start
         return "\(start.formatted(.dateTime.day().month(.abbreviated))) – \(end.formatted(.dateTime.day().month(.abbreviated)))".uppercased()
     }
@@ -107,8 +107,8 @@ private struct TrendCard: View {
 
     private var series: [Series] {
         [
-            Series(id: "snoring", name: "Snoring", values: points.map { Value(date: $0.night, minutes: $0.snoringMinutes) }),
-            Series(id: "talking", name: "Sleep talking", values: points.map { Value(date: $0.night, minutes: $0.talkingMinutes) }),
+            Series(id: "snoring", name: SoundCategory.snoring.title, values: points.map { Value(date: $0.night, minutes: $0.snoringMinutes) }),
+            Series(id: "talking", name: SoundCategory.sleepTalking.title, values: points.map { Value(date: $0.night, minutes: $0.talkingMinutes) }),
         ]
     }
 
@@ -129,7 +129,7 @@ private struct TrendCard: View {
                     }
                 }
             }
-            .chartForegroundStyleScale(["Snoring": SoundCategory.snoring.color, "Sleep talking": SoundCategory.sleepTalking.color])
+            .chartForegroundStyleScale([SoundCategory.snoring.title: SoundCategory.snoring.color, SoundCategory.sleepTalking.title: SoundCategory.sleepTalking.color])
             .chartLegend(position: .bottom, alignment: .leading)
             .chartXAxis {
                 AxisMarks(values: .stride(by: .day, count: 7)) { _ in
@@ -150,8 +150,8 @@ private struct TrendCard: View {
 
             if let last = points.last {
                 HStack(spacing: 24) {
-                    MetricView(value: "\(Int(last.snoringMinutes.rounded()))", caption: "min snoring last night", accent: SoundCategory.snoring.color)
-                    MetricView(value: "\(Int(last.talkingMinutes.rounded()))", caption: "min talking", accent: SoundCategory.sleepTalking.color)
+                    MetricView(value: "\(Int(last.snoringMinutes.rounded()))", caption: L("min snoring last night"), accent: SoundCategory.snoring.color)
+                    MetricView(value: "\(Int(last.talkingMinutes.rounded()))", caption: L("min talking"), accent: SoundCategory.sleepTalking.color)
                 }
             }
         }

@@ -97,9 +97,9 @@ enum Format {
     }
 
     static func minutes(_ seconds: TimeInterval) -> String {
-        let minutes = seconds / 60
-        if minutes < 1 { return seconds > 0 ? "<1 min" : "0 min" }
-        return "\(Int(minutes.rounded())) min"
+        let minutes = Int((seconds / 60).rounded())
+        if seconds > 0 && minutes < 1 { return L("<1 min") }
+        return L("\(minutes) min")
     }
 
     static func bytes(_ value: Int64) -> String {

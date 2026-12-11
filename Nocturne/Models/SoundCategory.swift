@@ -16,29 +16,29 @@ enum SoundCategory: String, CaseIterable, Codable, Sendable, Identifiable, Hasha
 
     var title: String {
         switch self {
-        case .sleepTalking: "Sleep talking"
-        case .snoring: "Snoring"
-        case .coughing: "Coughing"
-        case .sneezing: "Sneezing"
-        case .laughterCrying: "Laughter & crying"
-        case .breathing: "Irregular breathing"
-        case .movement: "Movement"
-        case .doorFootsteps: "Door & footsteps"
-        case .loudNoise: "Loud noise"
+        case .sleepTalking: L("Sleep talking")
+        case .snoring: L("Snoring")
+        case .coughing: L("Coughing")
+        case .sneezing: L("Sneezing")
+        case .laughterCrying: L("Laughter & crying")
+        case .breathing: L("Irregular breathing")
+        case .movement: L("Movement")
+        case .doorFootsteps: L("Door & footsteps")
+        case .loudNoise: L("Loud noise")
         }
     }
 
     var shortTitle: String {
         switch self {
-        case .sleepTalking: "Talking"
-        case .snoring: "Snoring"
-        case .coughing: "Cough"
-        case .sneezing: "Sneeze"
-        case .laughterCrying: "Laugh/cry"
-        case .breathing: "Breathing"
-        case .movement: "Movement"
-        case .doorFootsteps: "Door/steps"
-        case .loudNoise: "Noise"
+        case .sleepTalking: L("Talking")
+        case .snoring: L("Snoring")
+        case .coughing: L("Cough")
+        case .sneezing: L("Sneeze")
+        case .laughterCrying: L("Laugh/cry")
+        case .breathing: L("Breathing")
+        case .movement: L("Movement")
+        case .doorFootsteps: L("Door/steps")
+        case .loudNoise: L("Noise")
         }
     }
 

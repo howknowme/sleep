@@ -47,7 +47,7 @@ struct SettingsView: View {
             } header: {
                 sectionHeader("Sleep talking")
             } footer: {
-                Text(speechNote ?? "Transcription runs entirely on this iPhone. If on-device recognition isn't available for the language, Nocturne simply skips it.")
+                Text(speechNote ?? L("Transcription runs entirely on this iPhone. If on-device recognition isn't available for the language, Nocturne simply skips it."))
             }
 
             Section {
@@ -63,7 +63,7 @@ struct SettingsView: View {
             Section {
                 Picker(selection: $settings.retentionDays) {
                     ForEach(Self.retentionOptions, id: \.self) { days in
-                        Text(days == 0 ? "Forever" : "\(days) days").tag(days)
+                        Text(days == 0 ? L("Forever") : L("\(days) days")).tag(days)
                     }
                 } label: {
                     Label("Keep clips", systemImage: "clock.arrow.circlepath")
@@ -81,7 +81,7 @@ struct SettingsView: View {
                     Button {
                         Task { await export() }
                     } label: {
-                        Label(isExporting ? "Preparing export…" : "Export all clips", systemImage: "archivebox")
+                        Label(isExporting ? L("Preparing export…") : L("Export all clips"), systemImage: "archivebox")
                     }
                     .disabled(isExporting)
                 }
@@ -153,7 +153,7 @@ struct SettingsView: View {
         }
     }
 
-    private func sectionHeader(_ title: String) -> some View {
+    private func sectionHeader(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .font(.editorial(.subheadline, weight: .semibold))
             .foregroundStyle(Palette.gold.opacity(0.9))
@@ -174,10 +174,10 @@ struct SettingsView: View {
             settings.transcriptionEnabled = true
             speechNote = TranscriptionService.isOnDeviceAvailable(localeIdentifier: settings.resolvedTranscriptionLocale)
                 ? nil
-                : "On-device recognition isn't available for this language on this iPhone yet, so clips won't be transcribed."
+                : L("On-device recognition isn't available for this language on this iPhone yet, so clips won't be transcribed.")
         } else {
             settings.transcriptionEnabled = false
-            speechNote = "Speech recognition permission is off. You can enable it in Settings › Privacy › Speech Recognition."
+            speechNote = L("Speech recognition permission is off. You can enable it in Settings › Privacy › Speech Recognition.")
         }
     }
 

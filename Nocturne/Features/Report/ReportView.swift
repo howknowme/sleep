@@ -112,7 +112,7 @@ struct ReportView: View {
                 Image(systemName: "moon.zzz")
                     .font(.largeTitle)
                     .foregroundStyle(Palette.gold.opacity(0.7))
-                Text(night.events.isEmpty ? "A perfectly quiet night." : "Nothing here with this filter.")
+                Text(night.events.isEmpty ? L("A perfectly quiet night.") : L("Nothing here with this filter."))
                     .font(.editorial(.title3))
                     .foregroundStyle(Palette.primaryText)
             }
@@ -144,7 +144,7 @@ private struct SummaryCard: View {
                 Text("\(report.totalEvents)")
                     .font(.system(.largeTitle, design: .rounded, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Palette.gold)
-                Text(report.totalEvents == 1 ? "sound captured" : "sounds captured")
+                Text(L("sounds captured"))
                     .font(.editorial(.title3))
                     .foregroundStyle(Palette.primaryText)
             }
@@ -176,9 +176,9 @@ private struct SummaryCard: View {
             Divider().overlay(Palette.silver.opacity(0.1))
 
             HStack(alignment: .top) {
-                hourMetric(title: "Quietest hour", bucket: report.quietestHour, symbol: "moon")
+                hourMetric(title: L("Quietest hour"), bucket: report.quietestHour, symbol: "moon")
                 Spacer()
-                hourMetric(title: "Loudest hour", bucket: report.loudestHour, symbol: "waveform")
+                hourMetric(title: L("Loudest hour"), bucket: report.loudestHour, symbol: "waveform")
             }
         }
     }

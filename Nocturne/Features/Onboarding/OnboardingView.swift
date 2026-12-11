@@ -18,14 +18,14 @@ struct OnboardingView: View {
 
     private let pages = [
         Page(symbol: "moon.stars",
-             title: "Your nights, gently heard",
-             body: "Nocturne listens while you sleep and keeps only the moments worth hearing — snoring, sleep talking, a cough at 3 a.m."),
+             title: L("Your nights, gently heard"),
+             body: L("Nocturne listens while you sleep and keeps only the moments worth hearing — snoring, sleep talking, a cough at 3 a.m.")),
         Page(symbol: "lock.shield",
-             title: "Everything stays here",
-             body: "Sounds are recognised on this iPhone. No accounts, no servers, no analytics. Clips are short, and old ones fade away on their own."),
+             title: L("Everything stays here"),
+             body: L("Sounds are recognised on this iPhone. No accounts, no servers, no analytics. Clips are short, and old ones fade away on their own.")),
         Page(symbol: "mic",
-             title: "One permission",
-             body: "To listen, Nocturne needs the microphone. It is used only while a night is running, and you can stop at any time."),
+             title: L("One permission"),
+             body: L("To listen, Nocturne needs the microphone. It is used only while a night is running, and you can stop at any time.")),
     ]
 
     var body: some View {
@@ -114,7 +114,7 @@ struct OnboardingView: View {
     }
 
     private var primaryTitle: String {
-        step < pages.count - 1 ? "Continue" : "Allow microphone"
+        step < pages.count - 1 ? L("Continue") : L("Allow microphone")
     }
 
     private func advance() {

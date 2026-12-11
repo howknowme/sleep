@@ -14,9 +14,9 @@ enum CaptureError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noInputAvailable: "No microphone input is available."
-        case .sessionConfiguration(let detail): "The audio session could not be configured. \(detail)"
-        case .engineStart(let detail): "Recording could not start. \(detail)"
+        case .noInputAvailable: L("No microphone input is available.")
+        case .sessionConfiguration(let detail): L("The audio session could not be configured. \(detail)")
+        case .engineStart(let detail): L("Recording could not start. \(detail)")
         }
     }
 }

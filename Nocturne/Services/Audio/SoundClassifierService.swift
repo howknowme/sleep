@@ -20,8 +20,8 @@ enum ClassifierError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unavailable(let detail): "Sound classification is unavailable. \(detail)"
-        case .failed(let detail): "Sound classification stopped. \(detail)"
+        case .unavailable(let detail): L("Sound classification is unavailable. \(detail)")
+        case .failed(let detail): L("Sound classification stopped. \(detail)")
         }
     }
 }
@@ -39,7 +39,7 @@ final class SoundClassifierService: @unchecked Sendable {
          onWindow: @escaping @Sendable (ClassificationWindow) -> Void,
          onFailure: @escaping @Sendable (ClassifierError) -> Void) throws {
         guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else {
-            throw ClassifierError.unavailable("Unsupported audio format.")
+            throw ClassifierError.unavailable(L("Unsupported audio format."))
         }
         self.format = format
         let request: SNClassifySoundRequest

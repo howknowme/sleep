@@ -4,11 +4,13 @@ import Speech
 /// Optional on-device transcription of sleep talking.
 /// Never uses the network: if on-device recognition is unavailable for the language, it quietly returns nil.
 enum TranscriptionService {
-    static let supportedLanguages: [(id: String, name: String)] = [
-        ("system", "System language"),
-        ("en-US", "English"),
-        ("ru-RU", "Русский"),
-    ]
+    static var supportedLanguages: [(id: String, name: String)] {
+        [
+            ("system", L("System language")),
+            ("en-US", "English"),
+            ("ru-RU", "Русский"),
+        ]
+    }
 
     /// Resolves "system" to a supported locale (Russian or English, defaulting to English).
     static func resolvedLocaleIdentifier(for setting: String) -> String {

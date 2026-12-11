@@ -24,26 +24,26 @@ enum SessionError: LocalizedError, Equatable, Identifiable {
 
     var title: String {
         switch self {
-        case .microphoneDenied: "Microphone access is off"
-        case .lowStorage: "Not enough free space"
-        case .audioUnavailable: "Recording unavailable"
-        case .classifierUnavailable: "Sound recognition paused"
-        case .interruptionNotResumed: "Recording was interrupted"
+        case .microphoneDenied: L("Microphone access is off")
+        case .lowStorage: L("Not enough free space")
+        case .audioUnavailable: L("Recording unavailable")
+        case .classifierUnavailable: L("Sound recognition paused")
+        case .interruptionNotResumed: L("Recording was interrupted")
         }
     }
 
     var errorDescription: String? {
         switch self {
         case .microphoneDenied:
-            "Nocturne needs the microphone to listen at night. You can turn it on in Settings › Privacy › Microphone."
+            L("Nocturne needs the microphone to listen at night. You can turn it on in Settings › Privacy › Microphone.")
         case .lowStorage:
-            "Recording needs at least 500 MB free. Free up some space or shorten clip retention."
+            L("Recording needs at least 500 MB free. Free up some space or shorten clip retention.")
         case .audioUnavailable(let detail):
             detail
         case .classifierUnavailable(let detail):
-            "Loud sounds are still captured, but categories may be missing. \(detail)"
+            L("Loud sounds are still captured, but categories may be missing. \(detail)")
         case .interruptionNotResumed:
-            "Another app took over the microphone and recording could not resume."
+            L("Another app took over the microphone and recording could not resume.")
         }
     }
 }
@@ -390,8 +390,8 @@ final class NightSessionController {
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
         guard granted else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Good morning"
-        content.body = "Your night is ready to explore."
+        content.title = L("Good morning")
+        content.body = L("Your night is ready to explore.")
         content.sound = .default
         content.interruptionLevel = .active
         let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)

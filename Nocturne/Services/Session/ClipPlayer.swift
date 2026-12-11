@@ -32,7 +32,7 @@ final class ClipPlayer: NSObject, AVAudioPlayerDelegate {
     private func play(id: UUID, url: URL?, allowSessionChange: Bool) {
         stop()
         guard let url, FileManager.default.fileExists(atPath: url.path) else {
-            lastError = "This clip is no longer on the device."
+            lastError = L("This clip is no longer on the device.")
             return
         }
         do {
@@ -52,7 +52,7 @@ final class ClipPlayer: NSObject, AVAudioPlayerDelegate {
             isPlaying = true
             startTicker()
         } catch {
-            lastError = "The clip could not be played."
+            lastError = L("The clip could not be played.")
         }
     }
 

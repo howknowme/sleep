@@ -64,7 +64,7 @@ enum ExportService {
 
     enum ExportError: LocalizedError {
         case nothingToExport
-        var errorDescription: String? { "There are no clips to export yet." }
+        var errorDescription: String? { L("There are no clips to export yet.") }
     }
 
     @MainActor
