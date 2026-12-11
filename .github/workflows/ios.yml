@@ -37,6 +37,28 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
+      - name: Ensure an iOS 26 simulator
+        id: sim
+        # Hosted runner images occasionally come without simulators; create one when needed.
+        run: |
+          runtime() {
+            xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x['identifier'] for x in json.load(sys.stdin)['runtimes'] if x.get('isAvailable') and '.iOS-26' in x['identifier']]; print(sorted(r)[-1] if r else '')"
+          }
+          RUNTIME=$(runtime)
+          if [ -z "$RUNTIME" ]; then
+            echo "No iOS 26 runtime found, downloading it"
+            xcodebuild -downloadPlatform iOS
+            RUNTIME=$(runtime)
+          fi
+          test -n "$RUNTIME"
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices'].get('$RUNTIME', []); p=[x['udid'] for x in d if x['name'].startswith('iPhone')]; print(p[0] if p else '')")
+          if [ -z "$UDID" ]; then
+            TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; t=[x['identifier'] for x in json.load(sys.stdin)['devicetypes'] if x['name'].startswith('iPhone')]; print('com.apple.CoreSimulator.SimDeviceType.iPhone-17' if 'com.apple.CoreSimulator.SimDeviceType.iPhone-17' in t else t[-1])")
+            UDID=$(xcrun simctl create "CI iPhone" "$TYPE" "$RUNTIME")
+          fi
+          echo "Using $UDID on $RUNTIME"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
       - name: Build and test (warnings are errors)
         run: |
           set -o pipefail
@@ -44,7 +66,7 @@ jobs:
           xcodebuild test \
             -project Nocturne.xcodeproj \
             -scheme Nocturne \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/Tests.xcresult \
             CODE_SIGNING_ALLOWED=NO \
