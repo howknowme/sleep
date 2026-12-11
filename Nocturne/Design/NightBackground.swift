@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Midnight-to-ink gradient with drifting aurora glows, a faint frost texture and sparse snowfall.
+/// Midnight-to-ink gradient with drifting aurora glows, a faint frost texture and gentle snowfall.
 struct NightBackground: View {
     @Environment(\.nocturneTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -54,10 +54,11 @@ private struct AuroraLayer: View {
     }
 }
 
-/// Sparse, slow, blurred snowfall: about 40 particles at low opacity.
+/// Gentle layered snowfall: soft distant flakes plus a few larger six-armed crystals
+/// that drift and slowly turn in the foreground.
 struct SnowfallView: View {
     var animated: Bool
-    var particleCount = 40
+    var particleCount = 60
 
     private struct Flake {
         let x: Double
@@ -67,43 +68,90 @@ struct SnowfallView: View {
         let sway: Double
         let phase: Double
         let opacity: Double
+        let spin: Double
     }
 
-    private let flakes: [Flake]
+    private let far: [Flake]
+    private let near: [Flake]
 
-    init(animated: Bool, particleCount: Int = 40) {
+    init(animated: Bool, particleCount: Int = 60) {
         self.animated = animated
         self.particleCount = particleCount
         var rng = SeededGenerator(seed: 2026)
-        flakes = (0..<particleCount).map { _ in
-            Flake(
-                x: Double.random(in: 0...1, using: &rng),
-                y: Double.random(in: 0...1, using: &rng),
-                radius: Double.random(in: 0.8...2.4, using: &rng),
-                speed: Double.random(in: 6...16, using: &rng),     // points per second: very slow
-                sway: Double.random(in: 0.1...0.35, using: &rng),
-                phase: Double.random(in: 0...(2 * .pi), using: &rng),
-                opacity: Double.random(in: 0.12...0.34, using: &rng)
-            )
+        func make(_ count: Int, radius: ClosedRange<Double>, speed: ClosedRange<Double>,
+                  opacity: ClosedRange<Double>) -> [Flake] {
+            (0..<count).map { _ in
+                Flake(
+                    x: Double.random(in: 0...1, using: &rng),
+                    y: Double.random(in: 0...1, using: &rng),
+                    radius: Double.random(in: radius, using: &rng),
+                    speed: Double.random(in: speed, using: &rng),
+                    sway: Double.random(in: 0.15...0.45, using: &rng),
+                    phase: Double.random(in: 0...(2 * .pi), using: &rng),
+                    opacity: Double.random(in: opacity, using: &rng),
+                    spin: Double.random(in: -0.5...0.5, using: &rng)
+                )
+            }
         }
+        let nearCount = max(6, particleCount / 5)
+        far = make(particleCount - nearCount, radius: 1.0...2.6, speed: 10...24, opacity: 0.25...0.55)
+        near = make(nearCount, radius: 4.5...8.5, speed: 22...38, opacity: 0.35...0.7)
     }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: !animated)) { context in
             let t = animated ? context.date.timeIntervalSinceReferenceDate : 0
-            Canvas { canvas, size in
-                let height = size.height + 20
-                for flake in flakes {
-                    let y = (flake.y * height + t * flake.speed).truncatingRemainder(dividingBy: height) - 10
-                    let x = flake.x * size.width + sin(t * flake.sway + flake.phase) * 14
-                    let rect = CGRect(x: x - flake.radius, y: y - flake.radius, width: flake.radius * 2, height: flake.radius * 2)
-                    canvas.fill(Path(ellipseIn: rect), with: .color(Palette.silver.opacity(flake.opacity)))
+            ZStack {
+                Canvas { canvas, size in
+                    for flake in far {
+                        let p = position(of: flake, at: t, in: size)
+                        let rect = CGRect(x: p.x - flake.radius, y: p.y - flake.radius,
+                                          width: flake.radius * 2, height: flake.radius * 2)
+                        canvas.fill(Path(ellipseIn: rect), with: .color(Palette.silver.opacity(flake.opacity)))
+                    }
                 }
+                .blur(radius: 0.8)
+
+                Canvas { canvas, size in
+                    for flake in near {
+                        let p = position(of: flake, at: t, in: size)
+                        let path = crystal(radius: flake.radius, angle: flake.phase + t * flake.spin, at: p)
+                        canvas.stroke(path, with: .color(Color.white.opacity(flake.opacity)),
+                                      style: StrokeStyle(lineWidth: 1.1, lineCap: .round))
+                    }
+                }
+                .shadow(color: Palette.silver.opacity(0.5), radius: 3)
             }
         }
-        .blur(radius: 1.2)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func position(of flake: Flake, at t: Double, in size: CGSize) -> CGPoint {
+        let margin = flake.radius * 2 + 10
+        let height = size.height + margin * 2
+        let y = (flake.y * height + t * flake.speed).truncatingRemainder(dividingBy: height) - margin
+        let x = flake.x * size.width + sin(t * flake.sway + flake.phase) * 18
+        return CGPoint(x: x, y: y)
+    }
+
+    /// A six-armed snow crystal with a small pair of branches on every arm.
+    private func crystal(radius r: Double, angle: Double, at c: CGPoint) -> Path {
+        var path = Path()
+        for arm in 0..<6 {
+            let a = angle + Double(arm) * .pi / 3
+            let tip = CGPoint(x: c.x + cos(a) * r, y: c.y + sin(a) * r)
+            path.move(to: c)
+            path.addLine(to: tip)
+            let bx = c.x + cos(a) * r * 0.55
+            let by = c.y + sin(a) * r * 0.55
+            for side in [-1.0, 1.0] {
+                let b = a + side * .pi / 4
+                path.move(to: CGPoint(x: bx, y: by))
+                path.addLine(to: CGPoint(x: bx + cos(b) * r * 0.32, y: by + sin(b) * r * 0.32))
+            }
+        }
+        return path
     }
 }
 

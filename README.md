@@ -29,7 +29,7 @@ Everything happens on the device: no accounts, no servers, no analytics, no netw
 A winter mood that aims to be elegant, not kitsch. The app is dark-only, because it is used in a bedroom.
 
 - **Palette.** A deep midnight-navy-to-ink gradient with soft aurora glows in muted teal and violet. Accents are champagne gold and cool silver-white, and deep wine red appears only as a rare highlight.
-- **Winter details.** A very slow, sparse, blurred snowfall (~40 particles in a `Canvas`/`TimelineView`), a faint frosted-window texture, sparkles on chart peaks, and a tiny garland of warm lights on onboarding only. No Santa, reindeer or red-and-green clichés.
+- **Winter details.** A very slow, sparse, blurred snowfall (about 60 particles with a few six-armed crystals in a `Canvas`/`TimelineView`), a faint frosted-window texture, sparkles on chart peaks, and a tiny garland of warm lights on onboarding only. No Santa, reindeer or red-and-green clichés.
 - **Liquid Glass (iOS 26).** Uses `.glassEffect`, `GlassEffectContainer`, `glassEffectID` morphing (the *Start night* button morphs into the recording status pill), `.buttonStyle(.glass)` / `.glassProminent`, and a glass tab bar that minimizes on scroll.
 - **Typography.** New York serif for headings and SF Pro Rounded for numbers. Calm, slow springs; haptics only on key actions.
 - **Accessibility.** Supports Dynamic Type and has VoiceOver labels on controls and chart marks. With Reduce Motion, snow, aurora and the breathing glow stop moving. With Reduce Transparency, solid dark surfaces replace glass.

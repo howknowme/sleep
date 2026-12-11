@@ -70,6 +70,11 @@ struct TonightView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if theme.isWinter {
+                GarlandView(bulbCount: 13)
+                    .padding(.horizontal, -20)
+                    .padding(.bottom, 4)
+            }
             Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased())
                 .font(.caption.weight(.semibold))
                 .tracking(1.6)
@@ -82,7 +87,7 @@ struct TonightView: View {
                 .font(.subheadline)
                 .foregroundStyle(Palette.secondaryText)
         }
-        .padding(.top, 24)
+        .padding(.top, theme.isWinter ? 0 : 24)
     }
 
     // MARK: Start control (morphs into the status pill)
@@ -117,6 +122,10 @@ struct TonightView: View {
                         Text(subtitleForStart)
                             .font(.caption)
                             .foregroundStyle(Palette.secondaryText)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                            .frame(maxWidth: 140)
                     }
                     .frame(width: 210, height: 210)
                     .contentShape(.circle)
