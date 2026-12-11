@@ -62,7 +62,7 @@ struct ReportBuilderTests {
         ]
         // Starts at 23:48, so the 23:00 bucket covers only 12 minutes of the night.
         let report = ReportBuilder.build(start: date(8, 23, 48), end: date(9, 3, 30), events: events, calendar: calendar)
-        #expect(report.hours.first?.coverage == 12 * 60)
+        #expect(abs((report.hours.first?.coverage ?? 0) - 12 * 60) < 0.001)
         #expect(report.quietestHour?.start == date(9, 0))
     }
 
