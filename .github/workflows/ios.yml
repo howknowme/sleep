@@ -53,6 +53,8 @@ jobs:
             | tee build/xcodebuild.log
 
       - name: Capture demo-mode screenshots
+        # Simulator captures are occasionally flaky on hosted runners; only manual runs must succeed.
+        continue-on-error: ${{ github.event_name != 'workflow_dispatch' }}
         run: ./scripts/take-screenshots.sh build/DerivedData docs/screenshots
 
       - name: Commit screenshots

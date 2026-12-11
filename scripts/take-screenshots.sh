@@ -27,19 +27,22 @@ if [ ! -d "$APP" ]; then
     -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO -quiet
 fi
 
-UDID=$(xcrun simctl list devices available -j | python3 -c "
+# Use a fresh, dedicated simulator so a device left busy by the test run can't stall captures.
+RUNTIME=$(xcrun simctl list runtimes available -j | python3 -c "
 import json,sys
-data=json.load(sys.stdin)['devices']
+rts=[r for r in json.load(sys.stdin)['runtimes'] if r['identifier'].startswith('com.apple.CoreSimulator.SimRuntime.iOS-26')]
+print(sorted(rts,key=lambda r:r['version'])[-1]['identifier'] if rts else '')")
+DEVTYPE=$(xcrun simctl list devicetypes -j | python3 -c "
+import json,sys
 name=sys.argv[1]
-for runtime,devs in data.items():
-    for d in devs:
-        if d['name']==name and 'iOS-26' in runtime:
-            print(d['udid']); sys.exit()
-" "$DEVICE")
-[ -n "$UDID" ] || { echo "No $DEVICE simulator with iOS 26 found" >&2; exit 1; }
+print(next((d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if d['name']==name),''))" "$DEVICE")
+[ -n "$RUNTIME" ] && [ -n "$DEVTYPE" ] || { echo "No $DEVICE / iOS 26 runtime found" >&2; exit 1; }
+UDID=$(xcrun simctl create "Nocturne Screenshots" "$DEVTYPE" "$RUNTIME")
+trap 'xcrun simctl shutdown "$UDID" >/dev/null 2>&1; xcrun simctl delete "$UDID" >/dev/null 2>&1' EXIT
 
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b
+sleep 10  # let SpringBoard settle before the first capture
 xcrun simctl status_bar "$UDID" override --time "23:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
 xcrun simctl install "$UDID" "$APP"
 
