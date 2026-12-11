@@ -13,7 +13,7 @@ mkdir -p "$OUT"
 # Simulators on CI occasionally time out on the first capture; retry a few times.
 shoot() {
   for attempt in 1 2 3; do
-    if shoot "$1"; then return 0; fi
+    if xcrun simctl io "$UDID" screenshot "$1"; then return 0; fi
     echo "Screenshot attempt $attempt failed, retrying…" >&2
     sleep 10
   done
