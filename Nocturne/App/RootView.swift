@@ -67,6 +67,9 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { device.refresh() }
         }
+        .onChange(of: IntentBridge.shared.pending) { _, request in
+            handleIntent(request)
+        }
         .task { await launch() }
     }
 
@@ -90,10 +93,29 @@ struct RootView: View {
         return try? context.fetch(descriptor).first
     }
 
+    /// Siri / Shortcuts: start or stop a night with the current settings.
+    private func handleIntent(_ request: IntentBridge.Request?) {
+        guard let request, settings.hasCompletedOnboarding else { return }
+        IntentBridge.shared.pending = nil
+        switch request {
+        case .startNight:
+            guard !session.isActive else { return }
+            let options = NightSessionController.StartOptions(
+                delayMinutes: settings.startDelayMinutes,
+                stopAt: settings.stopAtWakeTime ? settings.nextWakeDate() : nil,
+                notifyAtStop: settings.notifyAtWake
+            )
+            Task { await session.start(options: options, settings: settings, context: context) }
+        case .stopNight:
+            session.stop()
+        }
+    }
+
     private func launch() async {
         device.start()
         DataMaintenance.closeOrphanedNights(in: context, except: session.activeNightID)
         DataMaintenance.applyRetention(days: settings.retentionDays, in: context)
+        handleIntent(IntentBridge.shared.pending)
 
         let options = LaunchOptions.current
         guard options.isDemo else { return }
