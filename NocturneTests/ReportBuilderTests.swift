@@ -54,6 +54,18 @@ struct ReportBuilderTests {
         #expect(report.peakEventIDs.contains(events[2].id))
     }
 
+    @Test("A partial first hour is never the quietest")
+    func partialHourNotQuietest() {
+        let events = [
+            EventSample(category: .snoring, start: date(9, 1, 10), duration: 120),
+            EventSample(category: .snoring, start: date(9, 2, 10), duration: 60),
+        ]
+        // Starts at 23:48, so the 23:00 bucket covers only 12 minutes of the night.
+        let report = ReportBuilder.build(start: date(8, 23, 48), end: date(9, 3, 30), events: events, calendar: calendar)
+        #expect(report.hours.first?.coverage == 12 * 60)
+        #expect(report.quietestHour?.start == date(9, 0))
+    }
+
     @Test("An empty night has no loudest hour")
     func emptyNight() {
         let report = ReportBuilder.build(start: date(9, 0), end: date(9, 6), events: [], calendar: calendar)

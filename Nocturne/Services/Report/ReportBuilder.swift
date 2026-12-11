@@ -14,6 +14,8 @@ struct HourBucket: Sendable, Hashable, Identifiable {
     /// Seconds of detected sound inside this hour.
     let activeSeconds: TimeInterval
     let peakDB: Double?
+    /// How much of this clock hour falls inside the night (seconds, up to 3600).
+    var coverage: TimeInterval = 3600
     var id: Date { start }
 }
 
@@ -77,8 +79,9 @@ enum ReportBuilder {
         let loudest: HourBucket?
         if hours.count >= 2 {
             loudest = hours.max(by: Self.isQuieter)
-            // Ties resolve to the earliest hour.
-            quietest = hours.min(by: Self.isLessActiveOrEarlier)
+            // Only hours mostly inside the night can be "quietest"; ties resolve to the earliest.
+            let candidates = hours.filter { $0.coverage >= 1800 }
+            quietest = (candidates.isEmpty ? hours : candidates).min(by: Self.isLessActiveOrEarlier)
         } else {
             loudest = hours.first.flatMap { $0.eventCount > 0 ? $0 : nil }
             quietest = nil
@@ -133,7 +136,8 @@ enum ReportBuilder {
                 }
                 if overlap > 0 { active += overlap }
             }
-            buckets.append(HourBucket(start: hourStart, eventCount: count, activeSeconds: active, peakDB: peak))
+            let coverage = min(hourEnd, end).timeIntervalSince(max(hourStart, start))
+            buckets.append(HourBucket(start: hourStart, eventCount: count, activeSeconds: active, peakDB: peak, coverage: coverage))
             hourStart = hourEnd
         }
         return buckets
