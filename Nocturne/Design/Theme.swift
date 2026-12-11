@@ -54,6 +54,7 @@ extension SoundCategory {
         case .breathing: Palette.wine.mix(with: .white, by: 0.18)
         case .movement: Color(red: 0.55, green: 0.60, blue: 0.75)
         case .doorFootsteps: Color(red: 0.80, green: 0.70, blue: 0.55)
+        case .flatulence: Color(red: 0.93, green: 0.78, blue: 0.45)
         case .loudNoise: Palette.silver
         }
     }

@@ -40,10 +40,15 @@ final class AppSettings {
         wakeMinutesSinceMidnight = defaults.object(forKey: Key.wakeTime) as? Int ?? 7 * 60
         notifyAtWake = defaults.object(forKey: Key.notify) as? Bool ?? true
         if let raw = defaults.stringArray(forKey: Key.enabled) {
-            enabledCategories = Set(raw.compactMap(SoundCategory.init(rawValue:)))
+            var enabled = Set(raw.compactMap(SoundCategory.init(rawValue:)))
+            // Categories added in an app update start switched on.
+            let known = Set((defaults.stringArray(forKey: Key.known) ?? Self.originalCategories).compactMap(SoundCategory.init(rawValue:)))
+            enabled.formUnion(Set(SoundCategory.allCases).subtracting(known))
+            enabledCategories = enabled
         } else {
             enabledCategories = Set(SoundCategory.allCases)
         }
+        defaults.set(SoundCategory.allCases.map(\.rawValue), forKey: Key.known)
         let rawSensitivity = defaults.dictionary(forKey: Key.sensitivity) as? [String: Double] ?? [:]
         var parsed: [SoundCategory: Double] = [:]
         for (key, value) in rawSensitivity {
@@ -114,6 +119,10 @@ final class AppSettings {
         defaults.set(true, forKey: Key.onboarding)
     }
 
+    /// The categories of version 1.0, before `Key.known` was stored.
+    private static let originalCategories = ["sleepTalking", "snoring", "coughing", "sneezing", "laughterCrying",
+                                             "breathing", "movement", "doorFootsteps", "loudNoise"]
+
     private enum Key {
         static let onboarding = "settings.onboardingDone"
         static let winter = "settings.winterTheme"
@@ -126,6 +135,7 @@ final class AppSettings {
         static let notify = "settings.notifyAtWake"
         static let enabled = "settings.enabledCategories"
         static let sensitivity = "settings.sensitivity"
-        static let all = [onboarding, winter, retention, transcription, language, delay, wakeEnabled, wakeTime, notify, enabled, sensitivity]
+        static let known = "settings.knownCategories"
+        static let all = [onboarding, winter, retention, transcription, language, delay, wakeEnabled, wakeTime, notify, enabled, sensitivity, known]
     }
 }

@@ -10,6 +10,7 @@ enum SoundCategory: String, CaseIterable, Codable, Sendable, Identifiable, Hasha
     case breathing
     case movement
     case doorFootsteps
+    case flatulence
     case loudNoise
 
     var id: String { rawValue }
@@ -24,6 +25,7 @@ enum SoundCategory: String, CaseIterable, Codable, Sendable, Identifiable, Hasha
         case .breathing: L("Irregular breathing")
         case .movement: L("Movement")
         case .doorFootsteps: L("Door & footsteps")
+        case .flatulence: L("Farts")
         case .loudNoise: L("Loud noise")
         }
     }
@@ -38,6 +40,7 @@ enum SoundCategory: String, CaseIterable, Codable, Sendable, Identifiable, Hasha
         case .breathing: L("Breathing")
         case .movement: L("Movement")
         case .doorFootsteps: L("Door/steps")
+        case .flatulence: L("Fart")
         case .loudNoise: L("Noise")
         }
     }
@@ -53,6 +56,7 @@ enum SoundCategory: String, CaseIterable, Codable, Sendable, Identifiable, Hasha
         case .breathing: "waveform.path.ecg"
         case .movement: "bed.double"
         case .doorFootsteps: "door.left.hand.open"
+        case .flatulence: "cloud"
         case .loudNoise: "speaker.wave.3"
         }
     }
@@ -68,6 +72,7 @@ enum SoundCategory: String, CaseIterable, Codable, Sendable, Identifiable, Hasha
         case .breathing: 0.55
         case .movement: 0.50
         case .doorFootsteps: 0.60
+        case .flatulence: 0.50
         case .loudNoise: 0.70
         }
     }

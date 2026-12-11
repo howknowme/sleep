@@ -18,6 +18,7 @@ struct CategoryMappingTests {
         ("door", .doorFootsteps),
         ("footsteps", .doorFootsteps),
         ("glass_breaking", .loudNoise),
+        ("fart", .flatulence),
     ])
     func mapsLabel(label: String, expected: SoundCategory) {
         #expect(CategoryMapping.category(for: label) == expected)

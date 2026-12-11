@@ -67,6 +67,9 @@ enum CategoryMapping {
         "drawer_open_or_close": .doorFootsteps,
         "door_sliding": .doorFootsteps,
 
+        // Farts
+        "fart": .flatulence,
+
         // Other loud noise
         "slam": .loudNoise,
         "thump_thud": .loudNoise,

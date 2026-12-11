@@ -134,6 +134,9 @@ enum DemoDataGenerator {
         for _ in 0..<Int.random(in: 0...2, using: &rng) {
             add(.doorFootsteps, at: Double.random(in: 0.0...1.0, using: &rng), duration: 3...8, peak: -30 ... -20)
         }
+        for _ in 0..<Int.random(in: 0...3, using: &rng) {
+            add(.flatulence, at: Double.random(in: 0.05...0.95, using: &rng), duration: 1...3, peak: -36 ... -24)
+        }
         if Int.random(in: 0...2, using: &rng) == 0 {
             add(.loudNoise, at: Double.random(in: 0.1...0.9, using: &rng), duration: 2...5, peak: -16 ... -8)
         }
@@ -147,7 +150,7 @@ enum DemoDataGenerator {
             let envelope: Double
             switch category {
             case .snoring: envelope = 0.5 + 0.5 * sin(t * .pi * 6)  // breaths
-            case .coughing, .sneezing, .loudNoise: envelope = exp(-pow((t - 0.35) * 6, 2)) + 0.15
+            case .coughing, .sneezing, .loudNoise, .flatulence: envelope = exp(-pow((t - 0.35) * 6, 2)) + 0.15
             case .sleepTalking: envelope = 0.35 + 0.65 * abs(sin(t * .pi * 9))
             default: envelope = 0.3 + 0.4 * sin(t * .pi * 2)
             }
@@ -214,6 +217,12 @@ enum DemoAudioSynth {
             case .laughterCrying:
                 let pitch = 260 + 40 * sin(2 * .pi * 5 * t)
                 sample = sin(2 * .pi * pitch * t) * max(0, sin(2 * .pi * 4.5 * t)) * 0.1
+            case .flatulence:
+                // A low, fluttering buzz that wobbles in pitch and fades.
+                let pitch = 70 + 25 * sin(2 * .pi * 1.3 * t)
+                let flutter = 0.6 + 0.4 * sin(2 * .pi * 23 * t)
+                let buzz = sin(2 * .pi * pitch * t) + 0.4 * Double(lowpass) * 3
+                sample = buzz * flutter * exp(-t * 0.9) * 0.35
             case .loudNoise:
                 sample = Double(noise) * exp(-t * 2.5) * 0.7
             }

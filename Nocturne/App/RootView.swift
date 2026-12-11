@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 enum AppTab: Hashable {
-    case tonight, history, settings
+    case tonight, history, sounds, settings
 }
 
 struct RootView: View {
@@ -81,6 +81,9 @@ struct RootView: View {
             Tab("Nights", systemImage: "calendar", value: AppTab.history) {
                 NavigationStack { HistoryView() }
             }
+            Tab("Sounds", systemImage: "waveform", value: AppTab.sounds) {
+                NavigationStack { SoundsLibraryView() }
+            }
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 NavigationStack { SettingsView() }
             }
@@ -131,6 +134,8 @@ struct RootView: View {
             tab = .history
         case .settings:
             tab = .settings
+        case .sounds:
+            tab = .sounds
         case .report:
             reportNight = night
         case .recording:

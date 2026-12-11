@@ -46,7 +46,7 @@ sleep 10  # let SpringBoard settle before the first capture
 xcrun simctl status_bar "$UDID" override --time "23:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
 xcrun simctl install "$UDID" "$APP"
 
-for SCREEN in onboarding tonight recording report history settings; do
+for SCREEN in onboarding tonight recording report history sounds settings; do
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE_ID" -NocturneDemo YES -NocturneEphemeral YES -NocturneScreen "$SCREEN" >/dev/null
   sleep 8
@@ -55,7 +55,7 @@ for SCREEN in onboarding tonight recording report history settings; do
 done
 
 # Russian localization check.
-for SCREEN in tonight report history settings; do
+for SCREEN in tonight report history sounds settings; do
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE_ID" -AppleLanguages "(ru)" -AppleLocale ru_RU \
     -NocturneDemo YES -NocturneEphemeral YES -NocturneScreen "$SCREEN" >/dev/null

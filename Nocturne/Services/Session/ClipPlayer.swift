@@ -16,12 +16,18 @@ final class ClipPlayer: NSObject, AVAudioPlayerDelegate {
     }
     var lastError: String?
 
+    /// True while `playAll` is working through its queue.
+    private(set) var isPlayingAll = false
+
     @ObservationIgnored private var player: AVAudioPlayer?
+    @ObservationIgnored private var queue: [(id: UUID, url: URL?)] = []
+    @ObservationIgnored private var queueAllowsSessionChange = false
     @ObservationIgnored private var ticker: Task<Void, Never>?
 
     func isCurrent(_ id: UUID) -> Bool { currentID == id }
 
     func toggle(id: UUID, url: URL?, allowSessionChange: Bool) {
+        clearQueue()
         if currentID == id, let player {
             if player.isPlaying { pause() } else { resume() }
             return
@@ -29,8 +35,31 @@ final class ClipPlayer: NSObject, AVAudioPlayerDelegate {
         play(id: id, url: url, allowSessionChange: allowSessionChange)
     }
 
+    /// Plays the clips one after another, skipping any that are missing.
+    func playAll(_ items: [(id: UUID, url: URL?)], allowSessionChange: Bool) {
+        halt()
+        queue = items.filter { item in item.url.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
+        queueAllowsSessionChange = allowSessionChange
+        isPlayingAll = !queue.isEmpty
+        playNextInQueue()
+    }
+
+    private func playNextInQueue() {
+        guard !queue.isEmpty else {
+            isPlayingAll = false
+            return
+        }
+        let next = queue.removeFirst()
+        play(id: next.id, url: next.url, allowSessionChange: queueAllowsSessionChange)
+    }
+
+    private func clearQueue() {
+        queue.removeAll()
+        isPlayingAll = false
+    }
+
     private func play(id: UUID, url: URL?, allowSessionChange: Bool) {
-        stop()
+        halt()
         guard let url, FileManager.default.fileExists(atPath: url.path) else {
             lastError = L("This clip is no longer on the device.")
             return
@@ -69,6 +98,11 @@ final class ClipPlayer: NSObject, AVAudioPlayerDelegate {
     }
 
     func stop() {
+        clearQueue()
+        halt()
+    }
+
+    private func halt() {
         ticker?.cancel()
         player?.stop()
         player = nil
@@ -99,6 +133,7 @@ final class ClipPlayer: NSObject, AVAudioPlayerDelegate {
             self.ticker?.cancel()
             self.isPlaying = false
             self.progress = 1
+            if self.isPlayingAll { self.playNextInQueue() }
         }
     }
 }

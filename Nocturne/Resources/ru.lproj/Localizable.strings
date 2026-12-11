@@ -180,3 +180,17 @@
 "There are no clips to export yet." = "Пока нечего экспортировать.";
 "Version" = "Версия";
 "Sounds to detect" = "Какие звуки слушать";
+
+/* Sounds library */
+"Sounds" = "Звуки";
+"All sounds" = "Все звуки";
+"All" = "Все";
+"Play all" = "Слушать все";
+"Stop" = "Стоп";
+"Nothing here yet." = "Здесь пока пусто.";
+"No sounds yet" = "Звуков пока нет";
+"Sounds from every night will gather here, so you can listen to them all in one place." = "Здесь соберутся звуки всех ночей, чтобы их можно было послушать в одном месте.";
+
+/* Farts */
+"Farts" = "Пердёж";
+"Fart" = "Пук";

@@ -51,7 +51,7 @@ struct NocturneApp: App {
 /// `-NocturneDemo YES -NocturneScreen report`.
 struct LaunchOptions: Sendable {
     enum Screen: String, Sendable {
-        case onboarding, tonight, recording, report, history, settings
+        case onboarding, tonight, recording, report, history, sounds, settings
     }
 
     let isDemo: Bool
