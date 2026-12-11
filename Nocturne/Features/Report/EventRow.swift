@@ -8,6 +8,7 @@ struct EventRow: View {
 
     @Environment(ClipPlayer.self) private var player
     @Environment(NightSessionController.self) private var session
+    @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var context
     @State private var confirmDelete = false
     @State private var favoriteTrigger = 0
@@ -58,6 +59,15 @@ struct EventRow: View {
                     .accessibilityLabel("Share clip")
                 }
                 Menu {
+                    Menu {
+                        ForEach(SoundCategory.allCases.filter { $0 != event.category }) { category in
+                            Button(category.title, systemImage: category.symbol) { reclassify(as: category) }
+                        }
+                    } label: {
+                        Label("Change category", systemImage: "tag")
+                    }
+                    Button("Not a real sound", systemImage: "hand.thumbsdown") { markFalsePositive() }
+                    Divider()
                     Button("Delete sound", systemImage: "trash", role: .destructive) { confirmDelete = true }
                 } label: {
                     Image(systemName: "ellipsis")
@@ -93,8 +103,8 @@ struct EventRow: View {
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
         .disabled(!hasClip)
-        .accessibilityLabel(isPlaying ? "Pause" : "Play")
-        .accessibilityHint(hasClip ? "" : "This clip is no longer on the device")
+        .accessibilityLabel(isPlaying ? L("Pause") : L("Play"))
+        .accessibilityHint(hasClip ? "" : L("This clip is no longer on the device"))
     }
 
     private var speedMenu: some View {
@@ -127,7 +137,7 @@ struct EventRow: View {
                 .contentTransition(.symbolEffect(.replace))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(event.isFavorite ? "Remove from favorites" : "Add to favorites")
+        .accessibilityLabel(event.isFavorite ? L("Remove from favorites") : L("Add to favorites"))
     }
 
     private var waveformTapGesture: some Gesture {
@@ -136,6 +146,20 @@ struct EventRow: View {
                 player.toggle(id: event.id, url: event.clipURL, allowSessionChange: !session.isActive || session.isDemoSession)
             }
         }
+    }
+
+    /// Wrong category: relabel it, and make the original category slightly less eager next time.
+    private func reclassify(as category: SoundCategory) {
+        settings.recordFalsePositive(event.category)
+        withAnimation(.calm) { event.category = category }
+        try? context.save()
+        favoriteTrigger += 1
+    }
+
+    /// Not a sound worth keeping: tune the category down and remove the clip.
+    private func markFalsePositive() {
+        settings.recordFalsePositive(event.category)
+        onDelete()
     }
 
     private func rateLabel(_ rate: Float) -> String {

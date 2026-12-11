@@ -65,6 +65,14 @@ final class AppSettings {
 
     func isEnabled(_ category: SoundCategory) -> Bool { enabledCategories.contains(category) }
 
+    /// Step applied when the user says a detection was wrong.
+    static let feedbackStep = 0.05
+
+    /// The user said a sound was not really `category`: make that category a little less eager.
+    func recordFalsePositive(_ category: SoundCategory) {
+        setSensitivity(sensitivity(for: category) - Self.feedbackStep, for: category)
+    }
+
     func setEnabled(_ enabled: Bool, for category: SoundCategory) {
         if enabled { enabledCategories.insert(category) } else { enabledCategories.remove(category) }
     }
