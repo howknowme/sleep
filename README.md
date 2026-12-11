@@ -13,12 +13,15 @@ Everything happens on the device: no accounts, no servers, no analytics, no netw
 - **Only the moments, not the night.** A 12 s rolling buffer gives each clip about 5 s of lead-up. A clip ends after ~4 s of silence; events closer than 3 s merge; clips are capped at 60 s. Clips are saved as mono AAC `.m4a` at 22.05 kHz (~4 KB/s).
 - **Nine categories:** sleep talking, snoring, coughing, sneezing, laughter/crying, irregular breathing (gasps, heavy breathing), movement/rustling, door/footsteps, and other loud noise. The label-to-category table lives in one editable file: [`CategoryMapping.swift`](Nocturne/Config/CategoryMapping.swift).
 - **Per-category on/off and sensitivity.** Thresholds adapt to the room's noise floor, which is measured during the first 60 s of each night.
+- **Learns from corrections.** In the Morning Report, *Change category* or *Not a real sound* makes that category slightly less eager next time.
 - **Sleep-talking transcripts (optional).** Uses `SFSpeechRecognizer` with `requiresOnDeviceRecognition = true`, in English or Russian (defaults to the system language). If on-device recognition isn't available, transcription is skipped quietly.
 - **Smart start and stop.** You can delay the start by N minutes, auto-stop at a wake time, and get a gentle notification when the night ends.
 - **Battery and storage care.** Shows a "plug in your phone" hint below 50%, a storage estimate before starting, and stops gracefully below 500 MB free. Clips older than N days (default 30) are deleted automatically; favorites are kept.
 - **Morning Report.** Total events, time per category, quietest and loudest hour, a color-coded Swift Charts timeline (with small sparkles on the loudest peaks in the winter theme), and an event list. Each event has a waveform, play/pause, speed control (0.5×–2×), category chip, confidence, time, transcript, favorite, share (AirDrop / Share Sheet) and delete.
 - **History.** Nights grouped by week, with a trend chart of snoring and sleep-talking minutes.
 - **Settings.** Sensitivity, retention, language, transcription, winter theme, export of all clips as a `.zip` (readable file names plus an `events.csv` index), delete all data, and a privacy statement.
+- **Siri and Shortcuts.** *Start night* and *Stop night* App Intents ("Start night in Nocturne").
+- **English and Russian.** The whole interface is localized; translations live in `Nocturne/Resources/ru.lproj/Localizable.strings`.
 - **Demo mode.** Generates a synthetic fortnight (generated tones and shaped noise, never real recordings), so every screen works in the simulator without a microphone.
 
 ## Design
@@ -111,7 +114,8 @@ ReportBuilder (pure) ─▶ Morning Report, History trends
 | `Nocturne/Services/Demo` | Synthetic nights and audio for demo mode and previews |
 | `Nocturne/Design` | Theme, background, glass components |
 | `Nocturne/Features` | Onboarding, Tonight, Recording, Report, History, Settings |
-| `NocturneTests` | Swift Testing suites for the segmenter, mapping, tuning and reports |
+| `Nocturne/Intents` | Siri / Shortcuts App Intents |
+| `NocturneTests` | Swift Testing suites for the segmenter, mapping, tuning, feedback and reports |
 
 Every screen has a SwiftUI preview that uses in-memory sample data (`#Preview(traits: .sampleData)`).
 
@@ -121,16 +125,16 @@ Every screen has a SwiftUI preview that uses in-memory sample data (`#Preview(tr
 - Clips are stored in Application Support with `completeUntilFirstUserAuthentication` protection (so they can be written while the phone is locked) and are excluded from iCloud backup.
 - Audio leaves the device only when you explicitly share or export it.
 - [`PrivacyInfo.xcprivacy`](Nocturne/Supporting/PrivacyInfo.xcprivacy) declares no tracking and no collected data. It lists the required-reason APIs used: UserDefaults, disk space and file timestamps.
-- Microphone and speech-recognition usage strings are provided in English and Russian.
+- The interface and the microphone and speech-recognition usage strings are provided in English and Russian.
 - This repository contains no recordings. Demo audio is synthesized at runtime, and `*.m4a`, `*.wav` and similar files are git-ignored.
 
 ## Roadmap
 
 1. **Tuning on real nights.** Calibrate per-category thresholds and the label map against real bedroom recordings, and add a "this wasn't snoring" correction that feeds per-user thresholds.
 2. **SpeechAnalyzer.** Move transcription to the iOS 26 `SpeechAnalyzer` API, which can download on-device models for more languages.
-3. **Full localization.** Localize the whole UI into Russian (today only the permission strings are localized), and add more languages.
+3. **More languages.** English and Russian are done; add others, with proper plural rules via a String Catalog.
 4. **Health and widgets.** Optionally write sleep-sound minutes to HealthKit, and add a Live Activity and a Lock Screen widget for the running night.
-5. **Smarter alarms.** A gentle wake window based on activity, and Shortcuts / App Intents support for "Start night".
+5. **Smarter alarms.** A gentle wake window based on activity.
 
 ## License
 
