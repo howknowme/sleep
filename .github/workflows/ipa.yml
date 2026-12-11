@@ -1,0 +1,66 @@
+name: Unsigned IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v1.0.0"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    name: Build unsigned IPA
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE"; fi
+          xcodebuild -version
+
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for device (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Nocturne.xcodeproj \
+            -scheme Nocturne \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            | tee build/ipa.log | grep -E "error:|warning:|BUILD" || true
+          test -d build/DerivedData/Build/Products/Release-iphoneos/Nocturne.app
+
+      - name: Package IPA
+        run: |
+          rm -rf build/ipa && mkdir -p build/ipa/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/Nocturne.app build/ipa/Payload/
+          (cd build/ipa && zip -qry ../Nocturne-unsigned.ipa Payload)
+          ls -lh build/Nocturne-unsigned.ipa
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag }}"
+          NOTES="Unsigned build of Nocturne. Install with AltStore or Sideloadly, which re-sign the app with your own Apple ID. Requires iOS 26."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/Nocturne-unsigned.ipa --clobber
+          else
+            gh release create "$TAG" build/Nocturne-unsigned.ipa --title "Nocturne $TAG" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
