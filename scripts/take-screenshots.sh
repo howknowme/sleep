@@ -10,6 +10,16 @@ DEVICE="${SIMULATOR_NAME:-iPhone 17}"
 BUNDLE_ID="app.nocturne.Nocturne"
 mkdir -p "$OUT"
 
+# Simulators on CI occasionally time out on the first capture; retry a few times.
+shoot() {
+  for attempt in 1 2 3; do
+    if shoot "$1"; then return 0; fi
+    echo "Screenshot attempt $attempt failed, retrying…" >&2
+    sleep 10
+  done
+  return 1
+}
+
 APP="$DERIVED/Build/Products/Debug-iphonesimulator/Nocturne.app"
 if [ ! -d "$APP" ]; then
   xcodebuild build -project Nocturne.xcodeproj -scheme Nocturne \
@@ -37,7 +47,7 @@ for SCREEN in onboarding tonight recording report history settings; do
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   xcrun simctl launch "$UDID" "$BUNDLE_ID" -NocturneDemo YES -NocturneEphemeral YES -NocturneScreen "$SCREEN" >/dev/null
   sleep 8
-  xcrun simctl io "$UDID" screenshot "$OUT/$SCREEN.png"
+  shoot "$OUT/$SCREEN.png"
   echo "Saved $OUT/$SCREEN.png"
 done
 
@@ -47,7 +57,7 @@ for SCREEN in tonight report history settings; do
   xcrun simctl launch "$UDID" "$BUNDLE_ID" -AppleLanguages "(ru)" -AppleLocale ru_RU \
     -NocturneDemo YES -NocturneEphemeral YES -NocturneScreen "$SCREEN" >/dev/null
   sleep 8
-  xcrun simctl io "$UDID" screenshot "$OUT/ru-$SCREEN.png"
+  shoot "$OUT/ru-$SCREEN.png"
   echo "Saved $OUT/ru-$SCREEN.png"
 done
 
