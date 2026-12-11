@@ -115,7 +115,9 @@ enum Format {
         return "\(start.formatted(.dateTime.hour().minute())) – \(end.formatted(.dateTime.hour().minute()))"
     }
 
+    /// "Thursday, December 10" / "Четверг, 10 декабря" — first letter capitalised for headings.
     static func nightTitle(_ start: Date) -> String {
-        start.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        let text = start.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        return text.prefix(1).uppercased() + text.dropFirst()
     }
 }

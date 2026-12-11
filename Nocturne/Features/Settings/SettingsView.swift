@@ -24,7 +24,7 @@ struct SettingsView: View {
                     CategorySettingRow(category: category)
                 }
             } header: {
-                sectionHeader("Listening")
+                sectionHeader("Sounds to detect")
             } footer: {
                 Text("Gentle catches fewer, clearer sounds; keen catches more. Thresholds also adapt to your room's noise during the first minute of each night.")
             }
