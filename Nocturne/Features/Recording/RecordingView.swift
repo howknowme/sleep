@@ -72,6 +72,14 @@ struct RecordingView: View {
                     .foregroundStyle(Palette.silver.opacity(0.3))
                     .contentTransition(.numericText())
             }
+            if session.fartCount > 0 {
+                Label("\(session.fartCount)", systemImage: SoundCategory.flatulence.symbol)
+                    .labelStyle(.titleAndIcon)
+                    .font(.numeric(.caption))
+                    .foregroundStyle(SoundCategory.flatulence.color.opacity(0.45))
+                    .contentTransition(.numericText())
+                    .accessibilityLabel(L("Farts: \(session.fartCount)"))
+            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)

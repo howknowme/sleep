@@ -194,3 +194,16 @@
 /* Farts */
 "Farts" = "Пердёж";
 "Fart" = "Пук";
+
+/* Fart counter */
+"Farts tonight" = "Пуков за ночь";
+"Farts: %lld" = "Пуков: %lld";
+"Farts tonight: %lld" = "Пуков за ночь: %lld";
+"Record" = "Рекорд";
+"Not a single one. Impeccable." = "Ни одного. Безупречно.";
+"The first count. Let’s see how the next nights go." = "Первый подсчёт. Посмотрим, как пойдут следующие ночи.";
+"A new record!" = "Новый рекорд!";
+"More than usual." = "Больше обычного.";
+"Fewer than usual." = "Меньше обычного.";
+"About as usual." = "Как обычно.";
+"Shows only these sounds" = "Показать только эти звуки";

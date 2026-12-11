@@ -8,6 +8,8 @@ struct ReportView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.nocturneTheme) private var theme
     @Environment(ClipPlayer.self) private var player
+    @Environment(AppSettings.self) private var settings
+    @Query(sort: \Night.start, order: .reverse) private var allNights: [Night]
     @State private var filter: SoundCategory?
     @State private var favoritesOnly = false
 
@@ -27,6 +29,14 @@ struct ReportView: View {
             VStack(alignment: .leading, spacing: 20) {
                 header(report)
                 SummaryCard(report: report)
+                if showsFartCounter {
+                    FartCounterCard(stats: fartStats) {
+                        withAnimation(.calm) {
+                            favoritesOnly = false
+                            filter = filter == .flatulence ? nil : .flatulence
+                        }
+                    }
+                }
                 TimelineCard(report: report, events: night.sortedEvents, showsSparkles: theme.isWinter)
                 filterBar(report)
                 eventsList
@@ -39,6 +49,16 @@ struct ReportView: View {
         .navigationTitle("Morning report")
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { player.stop() }
+    }
+
+    private var showsFartCounter: Bool {
+        settings.enabledCategories.contains(.flatulence) || night.events.contains { $0.category == .flatulence }
+    }
+
+    private var fartStats: FartStats {
+        func farts(_ night: Night) -> Int { night.events.count { $0.category == .flatulence } }
+        let earlier = allNights.filter { $0.end != nil && $0.start < night.start && $0.isDemo == night.isDemo }
+        return FartStats(tonight: farts(night), earlier: earlier.prefix(30).map(farts))
     }
 
     private func header(_ report: NightReport) -> some View {

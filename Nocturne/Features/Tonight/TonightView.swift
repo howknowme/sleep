@@ -290,6 +290,12 @@ private struct LastNightCard: View {
                 Text("\(night.events.count) sounds · \(Format.duration(night.duration))")
                     .font(.footnote)
                     .foregroundStyle(Palette.secondaryText)
+                let farts = night.events.count { $0.category == .flatulence }
+                if farts > 0 {
+                    Label(L("Farts: \(farts)"), systemImage: SoundCategory.flatulence.symbol)
+                        .font(.footnote)
+                        .foregroundStyle(SoundCategory.flatulence.color)
+                }
             }
             Spacer()
             Image(systemName: "chevron.right")

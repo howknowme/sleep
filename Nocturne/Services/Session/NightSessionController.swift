@@ -56,6 +56,8 @@ final class NightSessionController {
     private(set) var activeNightID: UUID?
     private(set) var nightStart: Date?
     private(set) var eventCount = 0
+    /// Farts heard so far tonight, for the bedside counter.
+    private(set) var fartCount = 0
     private(set) var lastEventCategory: SoundCategory?
     private(set) var status: RecorderStatus?
     private(set) var plannedStop: Date?
@@ -134,6 +136,7 @@ final class NightSessionController {
         activeNightID = night.id
         nightStart = night.start
         eventCount = 0
+        fartCount = 0
         lastEventCategory = nil
         resumeAttempts = 0
         isDemoSession = false
@@ -237,6 +240,7 @@ final class NightSessionController {
         try? context.save()
         if captured.nightID == activeNightID {
             eventCount += 1
+            if captured.category == .flatulence { fartCount += 1 }
             lastEventCategory = captured.category
         }
 
@@ -409,6 +413,7 @@ final class NightSessionController {
         activeNightID = nightID
         nightStart = Date.now.addingTimeInterval(-3 * 3600 - 17 * 60)
         eventCount = 14
+        fartCount = 2
         lastEventCategory = .snoring
         status = RecorderStatus(levelDB: -52, noiseFloorDB: -58, calibrationProgress: 1, isArmed: true)
         phase = .listening
