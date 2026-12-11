@@ -41,4 +41,14 @@ for SCREEN in onboarding tonight recording report history settings; do
   echo "Saved $OUT/$SCREEN.png"
 done
 
+# Russian localization check.
+for SCREEN in tonight report history settings; do
+  xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+  xcrun simctl launch "$UDID" "$BUNDLE_ID" -AppleLanguages "(ru)" -AppleLocale ru_RU \
+    -NocturneDemo YES -NocturneEphemeral YES -NocturneScreen "$SCREEN" >/dev/null
+  sleep 8
+  xcrun simctl io "$UDID" screenshot "$OUT/ru-$SCREEN.png"
+  echo "Saved $OUT/ru-$SCREEN.png"
+done
+
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
