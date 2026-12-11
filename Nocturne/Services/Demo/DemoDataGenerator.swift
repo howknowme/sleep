@@ -60,14 +60,14 @@ enum DemoDataGenerator {
                 if isLastNight && withAudio {
                     path = ClipStore.relativePath(night: night.id, event: id)
                     jobs.append(ClipJob(url: ClipStore.url(forRelativePath: path!), category: draft.category,
-                                        duration: min(draft.duration, 20), seed: UInt64(index + 11)))
+                                        duration: draft.duration, seed: UInt64(index + 11)))
                 }
                 let event = SoundEvent(
                     id: id,
                     category: draft.category,
                     confidence: draft.confidence,
                     start: draft.start,
-                    duration: isLastNight && withAudio ? min(draft.duration, 20) : draft.duration,
+                    duration: draft.duration,
                     clipPath: path,
                     transcript: draft.category == .sleepTalking ? demoTranscripts[index % demoTranscripts.count] : nil,
                     isFavorite: isLastNight && index == 3,
