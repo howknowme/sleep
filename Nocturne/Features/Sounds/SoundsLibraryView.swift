@@ -33,13 +33,15 @@ struct SoundsLibraryView: View {
     var body: some View {
         let shown = filtered
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            // Lazy: a library can hold hundreds of clips, so rows are built only as they scroll in.
+            LazyVStack(alignment: .leading, spacing: 12) {
                 header(shown)
 
                 if events.isEmpty {
                     emptyState
                 } else {
                     filterBar
+                        .padding(.bottom, 4)
                     if shown.isEmpty {
                         Text("Nothing here yet.")
                             .font(.callout)
@@ -48,15 +50,14 @@ struct SoundsLibraryView: View {
                             .padding(.vertical, 40)
                     } else {
                         ForEach(groups(shown), id: \.key) { group in
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text(Format.nightTitle(group.key).uppercased())
-                                    .font(.caption.weight(.semibold))
-                                    .tracking(1.2)
-                                    .foregroundStyle(Palette.gold.opacity(0.85))
-                                    .accessibilityAddTraits(.isHeader)
-                                ForEach(group.events) { event in
-                                    EventRow(event: event) { delete(event) }
-                                }
+                            Text(Format.nightTitle(group.key).uppercased())
+                                .font(.caption.weight(.semibold))
+                                .tracking(1.2)
+                                .foregroundStyle(Palette.gold.opacity(0.85))
+                                .padding(.top, 10)
+                                .accessibilityAddTraits(.isHeader)
+                            ForEach(group.events) { event in
+                                EventRow(event: event) { delete(event) }
                             }
                         }
                     }
